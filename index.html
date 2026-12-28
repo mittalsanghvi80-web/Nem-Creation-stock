@@ -422,12 +422,10 @@ async function sync(){
   if(!etag)throw Error('Cloud revision unavailable. Sync stopped.');
   let cloud=remote?snap(JSON.parse(remote)):empty();
   let meta=await metaGet(), base=meta&&meta.scope===session.scope?meta.base:empty();
-  let local=snap(state), merged=merge(base,local,cloud);
-  merged = JSON.parse(JSON.stringify(merged).replace(/[.#$\[\]]/g, '_'));
-  let wr=await fetch(url,{method:'PUT'
-  ,headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(JSON.stringify(merged))});
+    let local=snap(state), merged=merge(base,local,cloud);
+  let wr=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(JSON.stringify(merged))});
   if(wr.status===412)throw Error('બીજા મોબાઇલમાં ફેરફાર થયો. ફરી Sync now દબાવો.');
-  if(!wr.ok)throw Error('Cloud write failed ('+wr.status+').');
+  if(!wr.ok)throw Error('Cloud write failed ('+wr.status+'): '+await wr.text());
   state=merged;await putRecord();await metaSave(merged,session.scope);
   render();renderBills();status('✓ Sync complete · '+new Date().toLocaleString());
  }catch(e){status('Sync failed: '+e.message+' Local backup રાખો.');}
@@ -441,7 +439,7 @@ el('cloudLogin').onclick=async()=>{
   if(u.protocol!=='https:'||!(/\.firebaseio\.com$|\.firebasedatabase\.app$/.test(u.hostname))||u.pathname!=='/')throw Error('Firebase Realtime Database URL યોગ્ય નથી.');
   if(!key||!email||!password)throw Error('બધી વિગતો ભરો.');
   status('Connecting…');
-  let r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  let r=await fetch('https://googleapis.com,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
   let d=await r.json();if(!r.ok)throw Error('Login failed. Email/password અથવા Firebase Authentication તપાસો.');
   session={key,url,uid:d.localId,token:d.idToken,refresh:d.refreshToken,exp:Date.now()+Number(d.expiresIn)*1000,scope:url+'|'+d.localId};
   el('cloudPass').value='';await sync();
@@ -453,5 +451,4 @@ el('cloudLogout').onclick=()=>{if(busy)return;session=null;el('cloudPass').value
 </script>
 </body>
 </html>
-                        
-  
+
