@@ -424,7 +424,7 @@ async function sync(){
   let meta=await metaGet(), base=meta&&meta.scope===session.scope?meta.base:empty();
   let local=snap(state), merged=merge(base,local,cloud);
   merged = JSON.parse(JSON.stringify(merged).replace(/[.#$\[\]]/g, '_'));
-  
+  let wr=await fetch(url,{method:'PUT'
   ,headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(JSON.stringify(merged))});
   if(wr.status===412)throw Error('બીજા મોબાઇલમાં ફેરફાર થયો. ફરી Sync now દબાવો.');
   if(!wr.ok)throw Error('Cloud write failed ('+wr.status+').');
@@ -453,3 +453,5 @@ el('cloudLogout').onclick=()=>{if(busy)return;session=null;el('cloudPass').value
 </script>
 </body>
 </html>
+                        
+  
