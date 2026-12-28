@@ -423,7 +423,8 @@ async function sync(){
   let cloud=remote?snap(JSON.parse(remote)):empty();
   let meta=await metaGet(), base=meta&&meta.scope===session.scope?meta.base:empty();
   let local=snap(state), merged=merge(base,local,cloud);
-  let wr=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(JSON.stringify(merged))});
+  merged = JSON.parse(JSON.stringify(merged).replace(/"([^"]+)":/g, (m, k) => '"' + k.replace(/[.#$\[\]\/]/g, '_') + '":'));
+  ,headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(JSON.stringify(merged))});
   if(wr.status===412)throw Error('બીજા મોબાઇલમાં ફેરફાર થયો. ફરી Sync now દબાવો.');
   if(!wr.ok)throw Error('Cloud write failed ('+wr.status+').');
   state=merged;await putRecord();await metaSave(merged,session.scope);
